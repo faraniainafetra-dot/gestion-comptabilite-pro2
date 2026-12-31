@@ -1040,26 +1040,44 @@ function localAssistantAnswer(q,x){
   const byType=x.debts.reduce((o,d)=>{o[d.debt_type]=(o[d.debt_type]||0)+Number(d.amount||0);return o;},{});
   return fr?`Analyse Supabase :\n• Chiffre d’affaires cumulé : ${moneyText(x.ca)}\n• Coût des ventes : ${moneyText(x.cost)}\n• ${privateProfit}\n• Dépenses : ${moneyText(x.expenseTotal)} (${x.expenseCount} lignes)\n• Stock faible : ${lowText}\n• Dettes ouvertes : ${moneyText(x.debtTotal)} (clients : ${moneyText(byType.client||0)} ; fournisseurs : ${moneyText(byType.fournisseur||0)})\n\nDonnées actuellement enregistrées dans Supabase.`:`Famakafakana Supabase :\n• Fitambaran’ny varotra : ${moneyText(x.ca)}\n• Vidin’ny entana lafo : ${moneyText(x.cost)}\n• ${privateProfit}\n• Fandaniana : ${moneyText(x.expenseTotal)} (soratra ${x.expenseCount})\n• Tahiry ambany : ${lowText}\n• Trosa misokatra : ${moneyText(x.debtTotal)} (mpanjifa: ${moneyText(byType.client||0)} ; mpamatsy: ${moneyText(byType.fournisseur||0)})\n\nAngona voarakitra ao amin’ny Supabase ireo.`;
 }
-async function callGoogleGemini(apiKey, model, facts, question, signal){
-  const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const prompt=`Ireto ny angona ara-barotra avy amin'ny Supabase (JSON):\n${JSON.stringify(facts)}\n\nFanontanian'ny mpampiasa: ${question}\n\nValio amin'ny ${LANG==='fr'?'français simple':'teny Malagasy tsotra sy mazava'}. Valio mivantana araka ny fanontaniana, aza averina fotsiny ny famintinana ankapobeny. Raha manontany tombony ny Conjoint dia aza aseho ny tombony; lazao fa natokana ho an'ny Patron izany. Aza mamorona tarehimarika tsy hita ao amin'ny angona.`;
-  const response=await fetch(endpoint,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:900}}),
-    signal
-  });
-  let payload={};
-  try{payload=await response.json();}catch(_){}
-  if(!response.ok){
-    const detail=payload?.error?.message||`HTTP ${response.status}`;
-    const err=new Error(`${model}: ${detail}`);
-    err.status=response.status;
-    throw err;
+async function callGoogleGemini(apiKey, prompt){
+  const models=['gemini-3.5-flash-lite','gemini-helium'];
+  let lastError='';
+  for(const model of models){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          contents:[{role:'user',parts:[{text:prompt}]}],
+          generationConfig:{temperature:0.4,maxOutputTokens:1200}
+        }),
+        signal:controller.signal
+      });
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const detail=body?.error?.message||`HTTP ${response.status}`;
+        lastError=`${model}: ${detail}`;
+        // Andramana ny modely backup raha tsy ekena na tsy hita ilay modely voalohany.
+        if(response.status===400||response.status===404) continue;
+        throw new Error(lastError);
+      }
+      const answer=(body?.candidates||[]).flatMap(c=>c?.content?.parts||[]).map(p=>p?.text||'').join('\n').trim();
+      if(!answer) throw new Error(`${model}: Tsy nisy valiny naverin'ny Google Gemini.`);
+      return answer;
+    }catch(err){
+      lastError=err?.name==='AbortError'?`${model}: Nihoatra ny 12 segondra ny fiandrasana (timeout).`:(err?.message||String(err));
+      // Raha timeout na modely tsy misy, andramo ny backup; raha tsy izany asehoy ilay erreur.
+      if(model!==models[models.length-1] && (err?.name==='AbortError'||/404|400|not found|unsupported|model/i.test(lastError))) continue;
+      throw new Error(lastError);
+    }finally{
+      clearTimeout(timer);
+    }
   }
-  const answer=(payload?.candidates||[]).flatMap(c=>c?.content?.parts||[]).map(p=>p?.text||'').join('\n').trim();
-  if(!answer) throw new Error(`${model}: Tsy nisy valiny naverin'ny Google Gemini.`);
-  return answer;
+  throw new Error(`Tsy nahomby ny Google Gemini. ${lastError}`);
 }
 async function askGemini(){
   const inp=document.getElementById('gemPrompt'),hist=document.getElementById('chatHistory'),q=inp?.value.trim();
@@ -1069,37 +1087,42 @@ async function askGemini(){
   hist.innerHTML+=`<div class="bubble user">${safeText(q)}</div>`; inp.value='';
   const normalText=btn.textContent||t('send');
   btn.disabled=true; btn.textContent='...';
-  let timeoutId=null;
   try{
-    const facts=await collectAssistantData();
+    // Vakiana aloha ny lakile voatahiry ao amin'ny Fikirana.
     const apiKey=(localStorage.getItem('gcp_gemini_api_key_v2')||'').trim();
+    let facts;
+    try{
+      facts=await collectAssistantData();
+    }catch(dataErr){
+      const cache=readAssistantCache();
+      if(cache?.facts) facts={...cache.facts,fromCache:true};
+      else throw new Error(`Tsy afaka naka ny angona Supabase: ${dataErr?.message||dataErr}`);
+    }
     let reply='';
     if(apiKey){
-      const models=['gemini-3.8-flash','gemini-2.5-flash','gemini-2.5-pro'];
-      const errors=[];
-      for(const model of models){
-        const controller=new AbortController();
-        timeoutId=setTimeout(()=>controller.abort(),20000);
-        try{
-          reply=await callGoogleGemini(apiKey,model,facts,q,controller.signal);
-          clearTimeout(timeoutId); timeoutId=null;
-          break;
-        }catch(err){
-          clearTimeout(timeoutId); timeoutId=null;
-          errors.push(err?.message||String(err));
-          if(controller.signal.aborted) errors[errors.length-1]=`${model}: Timeout (20 segondra).`;
-        }
+      // Tsy alefa amin'ny Conjoint ny tombony na ny antsipirihany ara-bola miafina.
+      const safeFacts={...facts};
+      if(ROLE!=='patron'){
+        delete safeFacts.profit;
+        delete safeFacts.cost;
       }
-      if(!reply) throw new Error('Tsy nahomby ny antso Google Gemini. '+errors.join(' | '));
+      const prompt=`Ianao no Assistant Gemini ao amin'ny logiciel GESTION & COMPTABILITÉ PRO.
+Valio mivantana ny fanontanian'ny mpampiasa, amin'ny ${LANG==='fr'?'français simple et clair':'teny Malagasy tsotra sy mazava'}.
+Ampiasao ho contexte ireo angona Supabase etsy ambany. Aza mamorona tarehimarika; raha tsy misy angona ilaina dia lazao mazava.
+Raha ROLE conjoint dia aza manambara tombony, vidin'ny entana lafo na kajy ahafahana mamantatra tombony. Ny antsipirihan'ny tombony dia an'ny Patron ihany.
+ROLE: ${ROLE}
+ANGONA: ${JSON.stringify(safeFacts)}
+FANONTANIANA: ${q}`;
+      reply=await callGoogleGemini(apiKey,prompt);
     }else{
+      // Famakafakana anatiny ihany no ampiasaina rehefa tsy misy API key.
       reply=localAssistantAnswer(q,facts);
     }
     hist.innerHTML+=`<div class="bubble ai">${safeText(reply)}</div>`;
   }catch(err){
-    const msg=LANG==='fr'?'Erreur de l’Assistant Gemini : ':'Hadisoana tao amin’ny Assistant Gemini: ';
-    hist.innerHTML+=`<div class="bubble ai">${safeText(msg+(err?.message||'Erreur inconnue.'))}</div>`;
+    const msg=LANG==='fr'?'Erreur de l’Assistant Gemini : ':'Hadisoan’ny Assistant Gemini: ';
+    hist.innerHTML+=`<div class="bubble ai">${safeText(msg+(err?.message||String(err)))}</div>`;
   }finally{
-    if(timeoutId)clearTimeout(timeoutId);
     btn.disabled=false;
     btn.textContent=t('send')||normalText;
     hist.scrollTop=hist.scrollHeight;
@@ -1109,7 +1132,7 @@ function renderParams(box) {
   const savedKey=localStorage.getItem('gcp_gemini_api_key_v2')||'';
   box.innerHTML=`<div class="card"><h2>⚙️ ${t('params')}</h2>
     <p style="font-size:13px;margin-bottom:10px;">Kaonty: <strong>${USER.email}</strong> (${ROLE.toUpperCase()})</p>
-    <h3>🤖 Gemini IA</h3><label>Gemini API Key (gemini-3.8-flash)</label>
+    <h3>🤖 Gemini IA</h3><label>Gemini API Key (gemini-3.5-flash-lite)</label>
     <div class="password-row"><input id="geminiApiKey" type="password" autocomplete="off" placeholder="Ampidiro eto ny API key" value="${safeText(savedKey)}"><button class="password-toggle" type="button" onclick="toggleGeminiKey()">Asehoy</button></div>
     <p class="ai-note">Tandremo: voatahiry ao amin’ity navigateur ity ilay lakile. Raha ampiasaina ampahibemaso ny logiciel, tsara kokoa ny mitahiry azy ao amin’ny Supabase Edge Function Secrets.</p>
     <button class="btn green" onclick="saveGeminiKey()">Tehirizo ny API Key</button><button class="btn red" onclick="clearGeminiKey()">Fafao ny API Key</button>
