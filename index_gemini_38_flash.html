@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+ <html lang="mg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GESTION & COMPTABILITÉ PRO</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#104b9b" />
+  
+  <style>
+    :root {
+      --blue: #104b9b; --blue-dark: #0a3470; --yellow: #ffd21c;
+      --orange: #ff851b; --green: #17b83e; --red: #e52d35;
+      --bg: #f3f6fb; --card: #ffffff; --text: #162238; --muted: #64748b; --border: #dbe4f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header { background: linear-gradient(135deg, var(--blue), var(--blue-dark)); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50; box-shadow: 0 3px 10px rgba(0,0,0,0.15); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 16px; font-weight: 800; color: var(--yellow); }
+    .brand small { font-size: 11px; color: #dbeafe; display: block; }
+    .clock-box { font-size: 12px; background: #050b12; color: #39FF14; padding: 6px 10px; border-radius: 99px; font-weight: 900; border: 1px solid rgba(57,255,20,.55); text-shadow: 0 0 5px #39FF14, 0 0 12px #00ff66; box-shadow: 0 0 8px rgba(57,255,20,.25), inset 0 0 8px rgba(57,255,20,.12); letter-spacing: .2px; }
+    .brand-line {display:flex;align-items:center;gap:9px}
+    .brand-logo {width:42px;height:42px;flex:0 0 42px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+    .login-brand {display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .login-brand .brand-logo {width:54px;height:54px;flex-basis:54px}
+    .login-brand strong {font-size:14px;color:var(--blue-dark);line-height:1.2}
+    .ai-note {font-size:11px;color:var(--muted);margin-top:7px;line-height:1.4}
+    .controls { display: flex; gap: 6px; align-items: center; }
+    .btn-lang { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-lang.active { background: var(--yellow); color: var(--blue-dark); border-color: var(--yellow); }
+    .btn-install { background: var(--yellow); color: var(--blue-dark); border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; display: none; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(16,75,155,0.05); }
+    .card h2 { font-size: 16px; color: var(--blue); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .card h3 { font-size: 14px; color: var(--blue-dark); margin: 10px 0 8px; }
+    .grid-menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .menu-btn { background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 10px; text-align: left; font-weight: 700; font-size: 13px; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .menu-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi { background: #f8fafc; border-left: 4px solid var(--blue); padding: 10px 12px; border-radius: 10px; }
+    .kpi.green { border-left-color: var(--green); }
+    .kpi.orange { border-left-color: var(--orange); }
+    .kpi.red { border-left-color: var(--red); }
+    .kpi span { font-size: 11px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 16px; color: var(--text); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 9px 0 4px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .password-row { display: flex; gap: 7px; align-items: stretch; }
+    .password-row input { flex: 1; min-width: 0; }
+    .password-toggle { border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; background: #eef4ff; color: var(--blue-dark); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 12px; color: #fff; background: var(--blue); }
+    .btn.green { background: var(--green); }
+    .btn.orange { background: var(--orange); }
+    .btn.red { background: var(--red); }
+    .btn.yellow { background: var(--yellow); color: var(--blue-dark); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 7px; border: none; cursor: pointer; font-weight: 700; color: #fff; margin: 2px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f1f5f9; color: var(--blue-dark); font-weight: 700; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.low { background: #fee2e2; color: #991b1b; }
+    .status { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--green); }
+    .status.err { color: var(--red); }
+    .cp-list-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: #f8fafc; }
+    .cp-list-item strong { font-size: 14px; color: var(--blue-dark); }
+    .cp-list-item .amt { font-size: 15px; font-weight: 800; color: var(--green); }
+    .receipt-box { border: 2px dashed var(--blue); background: #fffdf5; padding: 16px; border-radius: 12px; margin-top: 12px; }
+    .receipt-head { text-align: center; border-bottom: 1px dashed #94a3b8; padding-bottom: 10px; margin-bottom: 10px; }
+    .receipt-line { display: flex; justify-content: space-between; font-size: 13px; margin: 5px 0; }
+    .receipt-total { border-top: 1.5px solid var(--text); padding-top: 8px; margin-top: 8px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; }
+    .share-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .chat-box { max-height: 300px; overflow-y: auto; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px; }
+    .bubble { padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+    .bubble.user { background: var(--blue); color: #fff; margin-left: 20%; }
+    .bubble.ai { background: #fff; border: 1px solid var(--border); color: var(--text); margin-right: 10%; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 10px; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; left: 0; top: 0; width: 100%; border: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-line"><img class="brand-logo" id="headerLogo" alt="Logo Gestion & Comptabilité PRO"><h1>GESTION & COMPTABILITÉ PRO</h1></div>
+      <small>Épicerie · Bar · Restaurant · Cash Point</small>
+    </div>
+    <div class="controls">
+      <span class="clock-box" id="clockBox">--:--:--</span>
+      <button class="btn-lang active" id="btnMg" onclick="setLang('mg')">MG</button>
+      <button class="btn-lang" id="btnFr" onclick="setLang('fr')">FR</button>
+      <button class="btn-install" id="btnInstall">Installer</button>
+    </div>
+  </div>
+</header>
+<div class="container" id="app"></div>
+<footer>Créé par Sandrify Andrianaivosoa · Version V2 Mobile Pro</footer>
+
+<script>
+const SUPABASE_URL = 'https://rsqmcvrilddtsqndblqm.supabase.co';
+const SUPABASE_ANON_KEY ='sb_publishable_MMAlIerKhVEKaZY87AfLdQ_JUGs4r4k'
+const ORG_ID = 'd6c21c16-42c5-4419-8a77-bae5e8cc285c';
+//const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let LANG = localStorage.getItem('gcp_lang') || 'mg';
+document.documentElement.lang = LANG;
+let USER = null, ROLE = 'conjoint', TAB = 'accueil', LAST_RECEIPT = null;
+let SALE_CART = [];
+
+// Logo SVG intégré sy manifest dynamique ho an'ny fichier tokana.
+const APP_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="25" fill="#0b192c"/><path d="M22 91V37h13l29 35 29-35h13v54H91V58L64 91 37 58v33z" fill="#d6a83b"/><path d="M26 102h76" stroke="#25d69a" stroke-width="7" stroke-linecap="round"/><path d="M83 24h12v12" fill="none" stroke="#25d69a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M95 24L71 48" stroke="#25d69a" stroke-width="6" stroke-linecap="round"/></svg>`;
+const APP_LOGO_DATA = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_LOGO_SVG);
+function applyAppLogo(){document.querySelectorAll('.app-logo,#headerLogo').forEach(img=>img.src=APP_LOGO_DATA);}
+applyAppLogo();
+(function setupSingleFilePWA(){
+  const manifest={name:'GESTION & COMPTABILITÉ PRO',short_name:'Gestion PRO',description:'Gestion et comptabilité - Épicerie, Bar, Restaurant et Cash Point',start_url:'./',scope:'./',display:'standalone',background_color:'#0b192c',theme_color:'#0b192c',icons:[{src:APP_LOGO_DATA,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
+  const old=document.querySelector('link[rel="manifest"]');
+  if(old) old.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));
+  else {const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(l);}
+  // Blob Service Worker dia tsy eken'ny Chrome amin'ny ankapobeny; catch mba tsy hanakana #app.
+  try {if('serviceWorker' in navigator){const sw=new Blob(["self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));"],{type:'text/javascript'});navigator.serviceWorker.register(URL.createObjectURL(sw)).catch(err=>console.info('Blob Service Worker tsy eken’ny navigateur; mila sw.js amin’ny serveur ny offline PWA.',err));}} catch(err){console.info('Service Worker tsy natomboka; mitohy ny logiciel.',err);}
+})();
+
+const T = {
+  mg: {
+    login: 'Hiditra amin\'ny kaonty', email: 'Adiresy mailaka', pass: 'Tenimiafina', signIn: 'Hiditra',
+    logout: 'Hivoaka', accueil: 'Fandraisana', stock: 'Tahiry sy Fividianana', cuisine: 'Sakafo sy Fomba fikarakarana',
+    ventes: 'Varotra', cashpoint: 'Cash Point', depenses: 'Fandaniana', dettes: 'Trosa',
+    compta: 'Fitantanam-bola', gemini: 'Assistant Gemini', params: 'Fikirana',
+    saved: 'Voatahiry soa aman-tsara!', deleted: 'Voafafa soa aman-tsara!',
+    confirmDel: 'Tena hofafana ve ity?', editPrompt: 'Soraty ny sanda vaovao:',
+    cpAccounts: 'Kaonty Cash Point', cpNewTx: 'Fampidirana na fisintonana vola', cpProfit: 'Tombony (komisiona)',
+    cpHistory: 'Tantaran’ny fifanakalozana', cpInit: '► Vola fanombohana / Kaonty vaovao',
+    totalCash: 'Fitambaran’ny vola rehetra', save: 'Tehirizo', send: 'Alefaso'
+  },
+  fr: {
+    login: 'Connexion au compte', email: 'Adresse e-mail', pass: 'Mot de passe', signIn: 'Se connecter',
+    logout: 'Déconnexion', accueil: 'Accueil', stock: 'Stock & Achats', cuisine: 'Cuisine / Recettes',
+    ventes: 'Ventes / POS', cashpoint: 'Cash Point', depenses: 'Dépenses', dettes: 'Dettes / Crédits',
+    compta: 'Comptabilité', gemini: 'Assistant Gemini', params: 'Paramètres',
+    saved: 'Enregistré avec succès !', deleted: 'Supprimé avec succès !',
+    confirmDel: 'Voulez-vous vraiment supprimer ?', editPrompt: 'Entrez la nouvelle valeur :',
+    cpAccounts: 'Comptes Cash Point', cpNewTx: 'Nouvelle transaction', cpProfit: 'Bénéfice (commission)',
+    cpHistory: 'Historique', cpInit: '► Solde initial / Nouveau compte',
+    totalCash: 'Total des liquidités', save: 'Enregistrer', send: 'Envoyer'
+  }
+};
+
+const UI_TEXT = {
+  mg: {
+    'Installer':'Mametraka', 'Épicerie · Bar · Restaurant · Cash Point':'Fivarotana enta-madinika · Bar · Trano fisakafoana · Cash Point', 'Accueil':'Fandraisana', 'Stock & Achats':'Tahiry sy Fividianana',
+    'Cuisine / Recettes':'Sakafo sy Fomba fikarakarana', 'Ventes / POS':'Varotra', 'Cash Point':'Cash Point',
+    'Dépenses':'Fandaniana', 'Dettes / Crédits':'Trosa', 'Comptabilité':'Kaonty sy Fitantanam-bola',
+    'Paramètres':'Fikirana', 'Connexion au compte':'Hiditra amin’ny kaonty', 'Adresse e-mail':'Adiresy mailaka',
+    'Mot de passe':'Tenimiafina', 'Se connecter':'Hiditra', 'Déconnexion':'Hivoaka',
+    'Tableau de bord':'Tabilao famintinana', 'Entana / Produits':'Entana', 'Alertes stock':'Fampitandremana momba ny tahiry',
+    'Rôle':'Andraikitra', 'Nom':'Anarana', 'Anarana / Nom':'Anarana', 'Sokajy / Catégorie':'Sokajy',
+    'Catégorie':'Sokajy', 'Unité':'Vondrona fandrefesana', 'Vidiny amidy (Ar)':'Vidin’ny varotra (Ar)',
+    'Stock minimum':'Tahiry farany ambany', 'Vidiny nividianana (Ar)':'Vidin’ny fividianana (Ar)',
+    'Stock miditra / Entrée':'Fampidirana entana ao anaty tahiry', 'Produit':'Entana', 'Karazany':'Sokajy',
+    'Isany / Quantité':'Isany', 'Antony / Raison':'Antony', 'Achat':'Fividianana',
+    'Lisitry ny Entana':'Lisitry ny entana', 'Entana':'Entana', 'Vidiny':'Vidiny', 'Stock':'Tahiry',
+    'Actions':'Asa azo atao', 'Daty':'Daty', 'Total':'Fitambarany', 'Fanazavana / Description':'Fanazavana',
+    'Fanazavana':'Fanazavana', 'Vola (Ar)':'Vola (Ar)', 'Sokajy':'Sokajy', 'Androany / Aujourd’hui':'Androany',
+    'Ity volana ity / Ce mois':'Amin’ity volana ity', 'Numéro client':'Laharan’ny mpanjifa', 'Référence':'Laharana fanondroana',
+    'Client / Réf':'Mpanjifa / Fanondroana', 'Type de compte':'Karazana kaonty', 'Solde fanombohana (Ar)':'Vola fanombohana (Ar)',
+    'Anaran’ny kaonty (ohatra: Cash, MVola, Orange Money, Airtel Money)':'Anaran’ny kaonty (ohatra: Cash, MVola, Orange Money, Airtel Money)',
+    'Fanazavana & Anarana':'Fanazavana sy anarana', 'Trosan’ny mpanjifa (client)':'Trosan’ny mpanjifa',
+    'Trosantsika (fournisseur)':'Trosantsika amin’ny mpamatsy', 'Sakafo':'Sakafo',
+    'Anaran’ny sakafo / Recette':'Anaran’ny sakafo', 'Vidiny amarotana (Ar)':'Vidin’ny varotra (Ar)',
+    'Chiffre d’affaires':'Fitambaran’ny vola azo tamin’ny varotra', 'Coût des ventes':'Vidin’ny entana lafo',
+    'Bénéfice brut':'Tombony alohan’ny fandaniana', 'Bénéfice net':'Tombony madio',
+    'Salama! Anontanio aho momba ny varotra, ny stock, ny Cash Point, na ny fitantanana ny fivarotanao.':'Salama! Anontanio aho momba ny varotra, ny tahiry, ny Cash Point na ny fitantanana ny fivarotanao.',
+    'Ohatra: Ohatrinona ny varotra androany sy ny vola ao amin\'ny Cash Point?':'Ohatra: Ohatrinona ny varotra androany sy ny vola ao amin’ny Cash Point?',
+    'Kaonty:':'Kaonty:', 'Tena hofafana ve ity?':'Tena hofafana ve ity?', 'Enregistrer':'Tehirizo', 'Envoyer':'Alefaso',
+    'Dépôt (+UV / -Cash)':'Fametrahana (+UV / -Cash)', 'Retrait (-UV / +Cash)':'Fisintonana (-UV / +Cash)',
+    'Opérateur / Kaonty':'Mpandraharaha / Kaonty', 'Espèces / Cash':'Vola mivantana', 'Banque':'Banky',
+    'Accueil':'Fandraisana', 'Stock & Achats':'Tahiry sy Fividianana', 'Cuisine / Recettes':'Sakafo sy Fomba fikarakarana',
+    'Ventes / POS':'Varotra', 'Dettes / Crédits':'Trosa', 'Comptabilité':'Fitantanam-bola',
+    'Paramètres':'Fikirana', 'Tableau de bord':'Tabilao famintinana', 'Entana / Produits':'Entana',
+    'Alertes stock':'Fampitandremana momba ny tahiry', 'Anarana / Nom':'Anarana',
+    'Sokajy / Catégorie':'Sokajy', 'Vidiny amidy (Ar)':'Vidin’ny varotra (Ar)',
+    'Vidiny nividianana (Ar)':'Vidin’ny fividianana (Ar)', 'Stock miditra / Entrée':'Fampidirana tahiry',
+    'Isany / Quantité':'Isany', 'Antony / Raison':'Antony', 'Lisitry ny Entana':'Lisitry ny entana',
+    'Fanazavana / Description':'Fanazavana', 'Vola / Comm':'Vola / Komisiona',
+    'Client / Réf':'Mpanjifa / Fanondroana', 'Type de compte':'Karazana kaonty',
+    'Dépôt (+UV / -Cash)':'Fametrahana (+UV / -Cash)', 'Retrait (-UV / +Cash)':'Fisintonana (-UV / +Cash)',
+    'Espèces / Cash':'Vola mivantana', 'Mbola tsy misy kaonty. Sokafy ny « ► Solde fanombohana » eo ambany.':'Tsy mbola misy kaonty. Sokafy eto ambany ny solde fanombohana.',
+    'Anaran’ny kaonty (ohatra: Cash, MVola, Orange Money, Airtel Money)':'Anaran’ny kaonty (ohatra: Cash, MVola, Orange Money, Airtel Money)',
+    'Tantaran\'ny varotra (Ventes)':'Tantaran’ny varotra', 'Fandoavam-bola':'Fomba fandoavana',
+    'Client comptoir':'Mpanjifa', 'Misaotra tompoko!':'Misaotra tompoko!'
+  },
+  fr: {
+    'Mametraka':'Installer', 'Fivarotana enta-madinika · Bar · Trano fisakafoana · Cash Point':'Épicerie · Bar · Restaurant · Cash Point', 'Fandraisana':'Accueil', 'Tahiry sy Fividianana':'Stock & Achats',
+    'Sakafo sy Fomba fikarakarana':'Cuisine / Recettes', 'Varotra':'Ventes / POS', 'Fandaniana':'Dépenses',
+    'Trosa':'Dettes / Crédits', 'Kaonty sy Fitantanam-bola':'Comptabilité', 'Fikirana':'Paramètres',
+    'Hiditra amin’ny kaonty':'Connexion au compte', 'Adiresy mailaka':'Adresse e-mail', 'Tenimiafina':'Mot de passe',
+    'Hiditra':'Se connecter', 'Hivoaka':'Déconnexion', 'Tabilao famintinana':'Tableau de bord',
+    'Entana':'Produits', 'Fampitandremana momba ny tahiry':'Alertes de stock', 'Andraikitra':'Rôle',
+    'Anarana':'Nom', 'Sokajy':'Catégorie', 'Vondrona fandrefesana':'Unité', 'Vidin’ny varotra (Ar)':'Prix de vente (Ar)',
+    'Tahiry farany ambany':'Stock minimum', 'Vidin’ny fividianana (Ar)':'Prix d’achat (Ar)',
+    'Fampidirana entana ao anaty tahiry':'Entrée de stock', 'Isany':'Quantité', 'Antony':'Motif',
+    'Fividianana':'Achat', 'Lisitry ny entana':'Liste des produits', 'Vidiny':'Prix', 'Tahiry':'Stock',
+    'Asa azo atao':'Actions', 'Fanazavana':'Description', 'Vola (Ar)':'Montant (Ar)',
+    'Androany':'Aujourd’hui', 'Amin’ity volana ity':'Ce mois-ci', 'Laharan’ny mpanjifa':'Téléphone du client',
+    'Laharana fanondroana':'Référence', 'Mpanjifa / Fanondroana':'Client / Référence',
+    'Karazana kaonty':'Type de compte', 'Vola fanombohana (Ar)':'Solde initial (Ar)',
+    'Fanazavana sy anarana':'Description et nom', 'Trosan’ny mpanjifa':'Dette client',
+    'Trosantsika amin’ny mpamatsy':'Dette fournisseur', 'Anaran’ny sakafo':'Nom de la recette',
+    'Fitambaran’ny vola azo tamin’ny varotra':'Chiffre d’affaires', 'Vidin’ny entana lafo':'Coût des ventes',
+    'Tombony alohan’ny fandaniana':'Bénéfice brut', 'Tombony madio':'Bénéfice net',
+    'Salama! Anontanio aho momba ny varotra, ny tahiry, ny Cash Point na ny fitantanana ny fivarotanao.':'Bonjour ! Posez-moi vos questions sur les ventes, le stock, le Cash Point ou la gestion de votre commerce.',
+    'Mametraka':'Installer', 'Tehirizo':'Enregistrer', 'Alefaso':'Envoyer',
+    'Fametrahana (+UV / -Cash)':'Dépôt (+UV / -Cash)', 'Fisintonana (-UV / +Cash)':'Retrait (-UV / +Cash)',
+    'Mpandraharaha / Kaonty':'Opérateur / Compte', 'Vola mivantana':'Espèces', 'Banky':'Banque',
+    'Anarana / Nom':'Nom', 'Sokajy / Catégorie':'Catégorie', 'Vidiny amidy (Ar)':'Prix de vente (Ar)',
+    'Vidiny nividianana (Ar)':'Prix d’achat (Ar)', 'Stock miditra / Entrée':'Entrée de stock',
+    'Isany / Quantité':'Quantité', 'Antony / Raison':'Motif', 'Lisitry ny Entana':'Liste des produits',
+    'Fandoavam-bola':'Mode de paiement', 'Anaran\'ny mpanjifa (Client - tsy voatery)':'Nom du client (facultatif)',
+    'Hamarana ny varotra & Facture':'Valider la vente et générer la facture',
+    'Tantaran\'ny varotra (Ventes)':'Historique des ventes', 'Fanazavana / Description':'Description',
+    'Vola (Ar)':'Montant (Ar)', 'Fanazavana & Anarana':'Description et nom',
+    'Karazany':'Type', 'Anaran\'ny sakafo / Recette':'Nom de la recette',
+    'Vidiny amarotana (Ar)':'Prix de vente (Ar)', 'Anaran\'ny kaonty (ohatra: Cash, MVola, Orange Money, Airtel Money)':'Nom du compte (ex. : Espèces, MVola, Orange Money, Airtel Money)',
+    'Solde fanombohana (Ar)':'Solde initial (Ar)', 'Androany / Aujourd\'hui':'Aujourd’hui',
+    'Ity volana ity / Ce mois':'Ce mois-ci', 'Vola / Comm':'Montant / Commission',
+    'Client / Réf':'Client / Référence', 'Dépôt (+UV / -Cash)':'Dépôt (+UV / -Espèces)',
+    'Retrait (-UV / +Cash)':'Retrait (-UV / +Espèces)', 'Cash (Espèce)':'Espèces',
+    'Mbola tsy misy kaonty. Sokafy ny « ► Solde fanombohana » eo ambany.':'Aucun compte. Ouvrez « Solde initial » ci-dessous.',
+    'Misaotra tompoko!':'Merci !', 'Créé par Sandrify Andrianaivosoa':'Créé par Sandrify Andrianaivosoa'
+  }
+};
+function localizeUI(root=document.body) {
+  if (!root) return;
+  const dict = UI_TEXT[LANG] || UI_TEXT.mg;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n => { const raw=n.nodeValue; const key=raw.trim(); if(dict[key]) n.nodeValue=raw.replace(key,dict[key]); });
+  root.querySelectorAll('input[placeholder],textarea[placeholder],button[aria-label]').forEach(el=>{
+    ['placeholder','aria-label'].forEach(a=>{const v=el.getAttribute(a); if(v && dict[v]) el.setAttribute(a,dict[v]);});
+  });
+}
+
+const t = k => (T[LANG] && T[LANG][k]) || k;
+const fmt = n => Number(n || 0).toLocaleString('fr-FR') + ' Ar';
+
+function updateClock() {
+  const now = new Date();
+  const locale = LANG === 'fr' ? 'fr-FR' : 'mg-MG';
+  const d = now.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: 'short' });
+  const tm = now.toLocaleTimeString(locale);
+  const el = document.getElementById('clockBox');
+  if (el) el.textContent = d + ' · ' + tm;
+}
+setInterval(updateClock, 1000); updateClock(); applyAppLogo();
+
+function setLang(l) {
+  LANG = l; document.documentElement.lang = l; localStorage.setItem('gcp_lang', l);
+  document.getElementById('btnMg').classList.toggle('active', l === 'mg');
+  document.getElementById('btnFr').classList.toggle('active', l === 'fr');
+  render();
+  localizeUI(document.body);
+}
+let deferredPrompt;
+window.addEventListener('appinstalled', () => { const b=document.getElementById('btnInstall'); if(b)b.style.display='none'; });
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  const b = document.getElementById('btnInstall');
+  if (b) { b.style.display = 'inline-block'; b.onclick = async () => { if (!deferredPrompt) return; await deferredPrompt.prompt(); deferredPrompt = null; b.style.display='none'; }; }
+});
+(function fixSupabaseClient() {
+  const s = document.createElement('script');
+s.src = 'https://cdn.' + 'jsdelivr.net/npm/@supabase/supabase-js@2';
+  s.onload = () => {
+    window.db = window.supabase.createClient(
+      'https://' + 'rsqmcvrilddtsqndblqm' + '.supabase.co',
+      SUPABASE_ANON_KEY
+    );
+    initApp(); render(); 
+  };
+  document.head.appendChild(s);
+})();
+
+async function initApp() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session && session.user) {
+    USER = session.user;
+    await loadUserRole();
+  }
+  render();
+}
+
+async function loadUserRole() {
+  const { data } = await db.from('organization_members_v2')
+    .select('role').eq('organization_id', ORG_ID).eq('user_id', USER.id).maybeSingle();
+  ROLE = (data && data.role) ? data.role : (USER.email === 'sandrify88@gmail.com' ? 'patron' : 'conjoint');
+}
+
+function togglePasswordVisibility() {
+  const input = document.getElementById('inPass');
+  const button = document.getElementById('togglePassword');
+  if (!input || !button) return;
+  const visible = input.type === 'password';
+  input.type = visible ? 'text' : 'password';
+  button.textContent = visible ? 'Masquer' : 'Afficher';
+  button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('inEmail').value.trim();
+  const password = document.getElementById('inPass').value;
+  const st = document.getElementById('loginStatus');
+  st.className = 'status'; st.textContent = '...';
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) { st.className = 'status err'; st.textContent = error.message; return; }
+  USER = data.user;
+  await loadUserRole();
+  render();
+}
+
+async function doLogout() {
+  await db.auth.signOut();
+  USER = null; TAB = 'accueil';
+  render();
+}
+
+function switchTab(tb) { TAB = tb; render(); }
+
+async function render() {
+  const app = document.getElementById('app');
+  if (!USER) {
+    app.innerHTML = `
+      <div class="card">
+        <div class="login-brand"><img class="brand-logo app-logo" alt="Logo Gestion & Comptabilité PRO"><strong>GESTION & COMPTABILITÉ PRO</strong></div>
+        <h2>🔐 ${t('login')}</h2>
+        <form onsubmit="doLogin(event)">
+          <label>${t('email')}</label>
+          <input type="email" id="inEmail" required placeholder="sandrify88@gmail.com" />
+          <label>${t('pass')}</label>
+          <div class="password-row">
+            <input type="password" id="inPass" required autocomplete="current-password" />
+            <button class="password-toggle" id="togglePassword" type="button" onclick="togglePasswordVisibility()" aria-controls="inPass" aria-pressed="false">Afficher</button>
+          </div>
+
+          <button class="btn" type="submit">${t('signIn')}</button>
+          <div class="status" id="loginStatus"></div>
+
+
+
+        </form>
+      </div>`;
+    // Apetraka aorian'ny famoronana ny pejy fidirana ny logo SVG ao anaty fichier.
+    // Izany no misoroka ny sary tapaka satria tsy mitady fichier ivelany intsony.
+    applyAppLogo();
+    localizeUI(app);
+    return;
+  }
+
+  const menus = [
+    ['accueil', '🏠 ' + t('accueil')],
+    ['stock', '📦 ' + t('stock')],
+    ['cuisine', '🍳 ' + t('cuisine')],
+    ['ventes', '🛒 ' + t('ventes')],
+    ['cashpoint', '💳 ' + t('cashpoint')],
+    ['depenses', '💸 ' + t('depenses')],
+    ['dettes', '📒 ' + t('dettes')],
+    ...(ROLE === 'patron' ? [['compta', '📊 ' + t('compta')]] : []),
+    ['gemini', '🤖 ' + t('gemini')],
+    ['params', '⚙️ ' + t('params')]
+  ];
+
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;">
+      <span style="display:flex;align-items:center;gap:7px"><img class="brand-logo app-logo" style="width:34px;height:34px;flex-basis:34px" alt="Logo"><span>👤 <strong>${USER.email}</strong></span></span>
+      <span class="badge ok">${ROLE.toUpperCase()}</span>
+    </div>
+    <div class="grid-menu no-print">
+      ${menus.map(([k, lbl]) => `<button class="menu-btn ${TAB===k?'active':''}" onclick="switchTab('${k}')">${lbl}</button>`).join('')}
+    </div>
+    <div id="viewBox"></div>`;
+  app.innerHTML = html;
+  applyAppLogo();
+
+  const box = document.getElementById('viewBox');
+  if (TAB === 'accueil') await renderAccueil(box);
+  else if (TAB === 'stock') await renderStock(box);
+  else if (TAB === 'cuisine') await renderCuisine(box);
+  else if (TAB === 'ventes') await renderVentes(box);
+  else if (TAB === 'cashpoint') await renderCashPoint(box);
+  else if (TAB === 'depenses') await renderDepenses(box);
+  else if (TAB === 'dettes') await renderDettes(box);
+  else if (TAB === 'compta' && ROLE === 'patron') await renderCompta(box);
+  else if (TAB === 'gemini') await renderGemini(box);
+  else if (TAB === 'params') renderParams(box);
+  localizeUI(document.body);
+}
+
+async function renderAccueil(box) {
+  const { data: prods } = await db.from('products_v2').select('*').eq('organization_id', ORG_ID);
+  const { data: moves } = await db.from('stock_movements_v2').select('*').eq('organization_id', ORG_ID);
+  const { data: accs } = await db.from('cash_accounts_v2').select('*').eq('organization_id', ORG_ID);
+  const stockMap = {};
+  (moves || []).forEach(m => {
+    const q = Number(m.quantity || 0);
+    stockMap[m.product_id] = (stockMap[m.product_id] || 0) + (m.movement_type === 'sortie' ? -q : q);
+  });
+  const low = (prods || []).filter(p => (stockMap[p.id] || 0) <= Number(p.min_stock || 0)).length;
+  const totalCp = (accs || []).reduce((s, a) => s + Number(a.balance || 0), 0);
+  box.innerHTML = `
+    <div class="card">
+      <h2>📊 Tableau de bord</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><span>Entana / Produits</span><strong>${(prods||[]).length}</strong></div>
+        <div class="kpi ${low>0?'red':'green'}"><span>Alertes stock</span><strong>${low}</strong></div>
+        <div class="kpi green"><span>${t('totalCash')}</span><strong>${fmt(totalCp)}</strong></div>
+        <div class="kpi orange"><span>Rôle</span><strong>${ROLE.toUpperCase()}</strong></div>
+      </div>
+    </div>`;
+}
+
+async function renderStock(box) {
+  const { data: prods } = await db.from('products_v2').select('*').eq('organization_id', ORG_ID).order('name');
+  const { data: moves } = await db.from('stock_movements_v2').select('*').eq('organization_id', ORG_ID);
+  const stockMap = {};
+  (moves || []).forEach(m => {
+    const q = Number(m.quantity || 0);
+    stockMap[m.product_id] = (stockMap[m.product_id] || 0) + (m.movement_type === 'sortie' ? -q : q);
+  });
+
+  box.innerHTML = `
+    <div class="card">
+      <h2>📦 ${t('stock')}</h2>
+      <form id="prodForm">
+        <label>Anarana / Nom</label><input name="name" required />
+        <div class="row-2">
+          <div><label>Sokajy / Catégorie</label><input name="category" value="Épicerie" /></div>
+          <div><label>Unité</label><input name="unit" value="pièce" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Vidiny amidy (Ar)</label><input type="number" name="sale_price" required /></div>
+          <div><label>Stock minimum</label><input type="number" name="min_stock" value="5" /></div>
+        </div>
+        ${ROLE === 'patron' ? `<label>Vidiny nividianana (Ar)</label><input type="number" name="cost_price" value="0" />` : ''}
+        <button class="btn green" type="submit">${t('save')}</button>
+        <div class="status" id="prodStatus"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>➕ Stock miditra / Entrée</h2>
+      <form id="moveForm">
+        <label>Produit</label>
+        <select name="product_id" required>
+          ${(prods||[]).map(p => `<option value="${p.id}">${p.name} (${stockMap[p.id]||0})</option>`).join('')}
+        </select>
+        <div class="row-2">
+          <div><label>Karazany</label><select name="movement_type"><option value="entree">Stock miditra (entree)</option><option value="ajustement">Fanitsiana (ajustement)</option></select></div>
+          <div><label>Isany / Quantité</label><input type="number" name="quantity" required /></div>
+        </div>
+        <label>Antony / Raison</label><input name="reason" value="Achat" />
+        <button class="btn orange" type="submit">${t('save')}</button>
+        <div class="status" id="moveStatus"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📋 Lisitry ny Entana</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Entana</th><th>Vidiny</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${(prods||[]).map(p => {
+              const q = stockMap[p.id] || 0;
+              return `<tr>
+                <td><strong>${p.name}</strong><br><small>${p.category||''}</small></td>
+                <td>${fmt(p.selling_price)}</td>
+                <td><span class="badge ${q<=p.min_stock?'low':'ok'}">${q}</span></td>
+                <td>
+                  <button class="btn-sm" style="background:var(--blue)" onclick="editProduct('${p.id}','${p.name.replace(/'/g,"\\'")}',${p.selling_price})">✏️</button>
+                  <button class="btn-sm" style="background:var(--red)" onclick="delRow('products_v2','${p.id}')">🗑️</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  document.getElementById('prodForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const { data: inserted, error } = await db.from('products_v2').insert({
+      organization_id: ORG_ID, name: f.get('name'), category: f.get('category'),
+      unit: f.get('unit'), selling_price: Number(f.get('sale_price')), min_stock: Number(f.get('min_stock')||0)
+    }).select().single();
+    if (error) { document.getElementById('prodStatus').className='status err'; document.getElementById('prodStatus').textContent=error.message; return; }
+    if (ROLE === 'patron' && inserted) {
+      await db.from('product_costs_v2').insert({
+        organization_id: ORG_ID, product_id: inserted.id, purchase_price: Number(f.get('cost_price')||0)
+      });
+    }
+    render();
+  };
+
+  document.getElementById('moveForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const { error } = await db.from('stock_movements_v2').insert({
+      organization_id: ORG_ID, product_id: f.get('product_id'),
+      movement_type: f.get('movement_type'), quantity: Number(f.get('quantity')),
+      reason: f.get('reason'), created_by: USER.id
+    });
+    if (error) { document.getElementById('moveStatus').className='status err'; document.getElementById('moveStatus').textContent=error.message; return; }
+    render();
+  };
+}
+
+async function editProduct(id, oldName, oldPrice) {
+  const newName = prompt(t('editPrompt') + ' (Anarana)', oldName);
+  if (newName === null) return;
+  const newPrice = prompt(t('editPrompt') + ' (Vidiny Ar)', oldPrice);
+  if (newPrice === null) return;
+  await db.from('products_v2').update({ name: newName, selling_price: Number(newPrice) }).eq('id', id);
+  render();
+}
+
+async function delRow(table, id) {
+  if (!confirm(t('confirmDel'))) return;
+  await db.from(table).delete().eq('id', id);
+  render();
+}
+
+async function renderVentes(box) {
+  const { data: prods, error: prodErr } = await db.from('products_v2').select('*').eq('organization_id', ORG_ID).order('name');
+  const { data: moves, error: moveErr } = await db.from('stock_movements_v2').select('product_id,movement_type,quantity').eq('organization_id', ORG_ID);
+  const { data: sales, error: salesErr } = await db.from('sales_v2').select('id,reference,status,created_at').eq('organization_id', ORG_ID).order('created_at', { ascending: false }).limit(30);
+  const { data: financials, error: finErr } = await db.from('sale_financials_v2').select('sale_id,total_amount,cost_amount,profit_amount').eq('organization_id', ORG_ID);
+  if (prodErr || moveErr || salesErr || finErr) {
+    box.innerHTML = `<div class="card"><h2>🛒 ${t('ventes')}</h2><div class="status err">${(prodErr || moveErr || salesErr || finErr).message}</div></div>`;
+    return;
+  }
+  const stockMap = {};
+  (moves || []).forEach(m => {
+    const q = Number(m.quantity || 0);
+    stockMap[m.product_id] = (stockMap[m.product_id] || 0) + (m.movement_type === 'sortie' ? -q : q);
+  });
+  const financialMap = Object.fromEntries((financials || []).map(f => [f.sale_id, f]));
+  SALE_CART = [];
+
+  box.innerHTML = `
+    <div class="card">
+      <h2>🛒 ${t('ventes')}</h2>
+      <form id="saleAddForm">
+        <label>Produit</label>
+        <select id="saleProd" required>
+          ${(prods||[]).map(p => `<option value="${p.id}" data-price="${Number(p.selling_price)||0}">${p.name} — ${fmt(p.selling_price)} · Stock: ${stockMap[p.id]||0}</option>`).join('')}
+        </select>
+        <div class="row-2">
+          <div><label>Isany / Quantité</label><input type="number" id="saleQty" value="1" min="0.01" step="any" required /></div>
+          <div><label>Fandoavam-bola (reçu uniquement)</label><select id="salePay"><option value="cash">Espèces / Cash</option><option value="mvola">MVola</option><option value="orange">Orange Money</option><option value="airtel">Airtel Money</option></select></div>
+        </div>
+        <button class="btn orange" type="submit">➕ Ajouter au panier</button>
+      </form>
+      <div id="saleCartBox" class="table-wrap"><p style="font-size:13px;color:var(--muted)">Aucun article dans le panier.</p></div>
+      <label>Anaran'ny mpanjifa (Client - tsy voatery)</label>
+      <input id="saleClient" placeholder="Client comptoir" />
+      <button class="btn green" id="confirmSaleBtn" type="button" disabled>✅ Hamarana ny varotra & Facture</button>
+      <div class="status" id="saleStatus"></div>
+      <div id="receiptContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 Tantaran'ny varotra (Ventes)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Daty</th><th>Référence</th><th>Total</th><th>Bénéfice</th><th>État</th><th>Facture</th></tr></thead>
+          <tbody>
+            ${(sales||[]).map(s => {
+              const f = financialMap[s.id] || {};
+              return `<tr>
+                <td>${new Date(s.created_at).toLocaleString('fr-FR')}</td>
+                <td>${s.reference || s.id.slice(0,8).toUpperCase()}</td>
+                <td><strong>${fmt(f.total_amount)}</strong></td>
+                <td>${fmt(f.profit_amount)}</td>
+                <td><span class="badge ${s.status==='confirmed'?'ok':'low'}">${s.status||'-'}</span></td>
+                <td><button class="btn-sm" style="background:var(--blue)" onclick="showSavedReceipt('${s.id}')">🧾</button></td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="6">Tsy mbola misy varotra.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  const cartBox = document.getElementById('saleCartBox');
+  const status = document.getElementById('saleStatus');
+  function drawCart() {
+    const total = SALE_CART.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
+    cartBox.innerHTML = SALE_CART.length ? `
+      <table><thead><tr><th>Produit</th><th>Qté</th><th>Prix</th><th>Total</th><th></th></tr></thead>
+      <tbody>${SALE_CART.map((item, i) => `<tr><td>${item.name}</td><td>${item.quantity}</td><td>${fmt(item.unit_price)}</td><td>${fmt(item.quantity*item.unit_price)}</td><td><button type="button" class="btn-sm" style="background:var(--red)" data-remove="${i}">✕</button></td></tr>`).join('')}</tbody></table>
+      <div class="receipt-total"><span>TOTAL À PAYER</span><span>${fmt(total)}</span></div>` : '<p style="font-size:13px;color:var(--muted)">Aucun article dans le panier.</p>';
+    document.getElementById('confirmSaleBtn').disabled = SALE_CART.length === 0;
+    cartBox.querySelectorAll('[data-remove]').forEach(btn => btn.onclick = () => { SALE_CART.splice(Number(btn.dataset.remove),1); drawCart(); });
+  }
+
+  document.getElementById('saleAddForm').onsubmit = e => {
+    e.preventDefault();
+    const sel = document.getElementById('saleProd');
+    const opt = sel.options[sel.selectedIndex];
+    const productId = sel.value;
+    const qty = Number(document.getElementById('saleQty').value);
+    const price = Number(opt.dataset.price || 0);
+    const already = SALE_CART.filter(x => x.product_id === productId).reduce((sum,x)=>sum+x.quantity,0);
+    const available = Number(stockMap[productId] || 0);
+    if (!Number.isFinite(qty) || qty <= 0) { status.className='status err'; status.textContent='Quantité invalide'; return; }
+    if (already + qty > available) { status.className='status err'; status.textContent=`Stock insuffisant: ${opt.text}`; return; }
+    const existing = SALE_CART.find(x => x.product_id === productId);
+    if (existing) existing.quantity += qty;
+    else SALE_CART.push({product_id:productId, name:opt.text.split(' — ')[0], quantity:qty, unit_price:price});
+    status.className='status'; status.textContent='Article ajouté au panier.';
+    drawCart();
+  };
+
+  document.getElementById('confirmSaleBtn').onclick = async () => {
+    if (!SALE_CART.length) return;
+    const btn = document.getElementById('confirmSaleBtn');
+    btn.disabled = true; btn.textContent = 'Enregistrement...';
+    status.className='status'; status.textContent='';
+    const client = document.getElementById('saleClient').value.trim() || 'Client comptoir';
+    const pay = document.getElementById('salePay').value;
+    const itemsForRpc = SALE_CART.map(item => ({product_id:item.product_id, quantity:item.quantity}));
+    const receiptItems = SALE_CART.map(item => ({name:item.name, qty:item.quantity, unitPrice:item.unit_price, total:item.quantity*item.unit_price}));
+    const { data: saleId, error } = await db.rpc('create_sale_v2', { p_org: ORG_ID, p_items: itemsForRpc });
+    if (error) {
+      status.className='status err'; status.textContent=error.message;
+      btn.disabled = false; btn.textContent='✅ Hamarana ny varotra & Facture';
+      return;
+    }
+    const total = receiptItems.reduce((sum,item)=>sum+item.total,0);
+    LAST_RECEIPT = {ref:String(saleId).slice(0,8).toUpperCase(), saleId, date:new Date().toLocaleString('fr-FR'), client, pay, items:receiptItems, grandTotal:total};
+    SALE_CART = [];
+    await render();
+    renderReceiptCard(LAST_RECEIPT);
+  };
+  drawCart();
+}
+
+async function showSavedReceipt(id) {
+  const [{data: items, error:itemsErr}, {data: financial, error:finErr}] = await Promise.all([
+    db.from('sale_items_v2').select('description,quantity,unit_price,subtotal').eq('sale_id',id).eq('organization_id',ORG_ID),
+    db.from('sale_financials_v2').select('total_amount').eq('sale_id',id).eq('organization_id',ORG_ID).maybeSingle()
+  ]);
+  if (itemsErr || finErr) { alert((itemsErr || finErr).message); return; }
+  const rows = items || [];
+  LAST_RECEIPT = {
+    ref:id.slice(0,8).toUpperCase(), saleId:id, date:new Date().toLocaleString('fr-FR'), client:'Client', pay:'Confirmé',
+    items:rows.map(x=>({name:x.description||'Produit',qty:Number(x.quantity),unitPrice:Number(x.unit_price),total:Number(x.subtotal)})),
+    grandTotal:Number(financial?.total_amount || rows.reduce((sum,x)=>sum+Number(x.subtotal||0),0))
+  };
+  renderReceiptCard(LAST_RECEIPT);
+}
+
+function renderReceiptCard(r) {
+  const c = document.getElementById('receiptContainer');
+  if (!c) return;
+  const waText = encodeURIComponent(
+    `🧾 *FACTURE - GESTION & COMPTABILITÉ PRO*\n` +
+    `Réf: #${r.ref}\nDate: ${r.date}\nClient: ${r.client}\n` +
+    r.items.map(i => `• ${i.name} x${i.qty} = ${fmt(i.total)}`).join('\n') +
+    `\n*TOTAL: ${fmt(r.grandTotal)}*\nPaiement: ${r.pay}\nMisaotra tompoko!`
+  );
+  c.innerHTML = `
+    <div class="receipt-box" id="printArea">
+      <div class="receipt-head">
+        <strong>GESTION & COMPTABILITÉ PRO</strong><br>
+        <small>Épicerie · Bar · Restaurant · Cash Point</small><br>
+        <small>Facture #${r.ref} · ${r.date}</small><br>
+        <small>Client: ${r.client} (${r.pay})</small>
+      </div>
+      ${r.items.map(i => `<div class="receipt-line"><span>${i.name} x${i.qty}</span><span>${fmt(i.total)}</span></div>`).join('')}
+      <div class="receipt-total"><span>TOTAL</span><span>${fmt(r.grandTotal)}</span></div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px;">Créé par Sandrify Andrianaivosoa</div>
+    </div>
+    <div class="share-grid no-print">
+      <a class="btn green" style="text-align:center;text-decoration:none;margin-top:8px;font-size:12px;" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">📲 WhatsApp</a>
+      <button class="btn orange" style="margin-top:8px;font-size:12px;" onclick="window.print()">📄 PDF</button>
+      <button class="btn" style="margin-top:8px;font-size:12px;" onclick="window.print()">🖨️ Imprimer</button>
+    </div>`;
+}
+
+async function renderCashPoint(box) {
+  const { data: accs } = await db.from('cash_accounts_v2').select('*').eq('organization_id', ORG_ID).order('name');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const monthStr = todayStr.slice(0, 7);
+  const { data: txs } = await db.from('cash_transactions_v2').select('*').eq('organization_id', ORG_ID).order('created_at', { ascending: false }).limit(50);
+
+  const totalAll = (accs || []).reduce((s, a) => s + Number(a.balance || 0), 0);
+  const commToday = (txs || []).filter(x => (x.created_at||'').startsWith(todayStr)).reduce((s, x) => s + Number(x.commission || 0), 0);
+  const commMonth = (txs || []).filter(x => (x.created_at||'').startsWith(monthStr)).reduce((s, x) => s + Number(x.commission || 0), 0);
+
+  box.innerHTML = `
+    <div class="card">
+      <h2>💳 ${t('cpAccounts')} <span class="badge ok">${fmt(totalAll)}</span></h2>
+      ${(accs||[]).length === 0 ? '<p style="font-size:13px;color:var(--muted)">Mbola tsy misy kaonty. Sokafy ny « ► Solde fanombohana » eo ambany.</p>' : ''}
+      ${(accs||[]).map(a => `
+        <div class="cp-list-item">
+          <div><strong>${a.name}</strong><br><small style="color:var(--muted)">${a.account_type}</small></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="amt">${fmt(a.balance)}</span>
+            <button class="btn-sm" style="background:var(--blue)" onclick="editAccount('${a.id}',${a.balance})">✏️</button>
+            ${ROLE==='patron' ? `<button class="btn-sm" style="background:var(--red)" onclick="delRow('cash_accounts_v2','${a.id}')">🗑️</button>` : ''}
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <h2>⚡ ${t('cpNewTx')}</h2>
+      <form id="cpTxForm">
+        <div class="row-2">
+          <div>
+            <label>Karazany</label>
+            <select id="txType">
+              <option value="depot">Dépôt (+UV / -Cash)</option>
+              <option value="retrait">Retrait (-UV / +Cash)</option>
+            </select>
+          </div>
+          <div>
+            <label>Opérateur / Kaonty</label>
+            <select id="txAcc" required>
+              ${(accs||[]).filter(a => a.account_type !== 'cash').map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+              ${(accs||[]).filter(a => a.account_type === 'cash').map(a => `<option value="${a.id}">${a.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div><label>Vola (Ar)</label><input type="number" id="txAmt" required /></div>
+          <div><label>Commission (Ar)</label><input type="number" id="txComm" value="0" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Numéro client</label><input id="txPhone" placeholder="034..." /></div>
+          <div><label>Référence</label><input id="txRef" placeholder="ID trans..." /></div>
+        </div>
+        <button class="btn green" type="submit">${t('save')}</button>
+        <div class="status" id="cpTxStatus"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>💰 ${t('cpProfit')}</h2>
+      <div class="kpi-grid">
+        <div class="kpi green"><span>Androany / Aujourd'hui</span><strong>${fmt(commToday)}</strong></div>
+        <div class="kpi orange"><span>Ity volana ity / Ce mois</span><strong>${fmt(commMonth)}</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📜 ${t('cpHistory')}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Daty</th><th>Karazany</th><th>Vola / Comm</th><th>Client / Réf</th><th></th></tr></thead>
+          <tbody>
+            ${(txs||[]).map(x => `<tr>
+              <td>${new Date(x.created_at).toLocaleDateString('fr-FR')}</td>
+              <td><strong>${(x.transaction_type||'').toUpperCase()}</strong></td>
+              <td>${fmt(x.amount)}<br><small style="color:var(--green)">+${fmt(x.commission)}</small></td<td>${x.client_phone||'-'}<br><small>${x.reference||''}</small></td>
+              <td><button class="btn-sm" style="background:var(--red)" onclick="delRow('cash_transactions_v2','${x.id}')">🗑️</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary style="font-weight:800;color:var(--blue);cursor:pointer;">${t('cpInit')}</summary>
+        <form id="cpAccForm" style="margin-top:10px;">
+          <label>Anaran'ny kaonty (ohatra: Cash, MVola, Orange Money, Airtel Money)</label>
+          <input name="name" required />
+          <div class="row-2">
+            <div>
+              <label>Type de compte</label>
+              <select name="account_type">
+                <option value="cash">Cash (Espèce)</option>
+                <option value="mvola">MVola</option>
+                <option value="orange">Orange Money</option>
+                <option value="airtel">Airtel Money</option>
+                <option value="bank">Banque</option>
+              </select>
+            </div>
+            <div><label>Solde fanombohana (Ar)</label><input type="number" name="balance" value="0" required /></div>
+          </div>
+          <button class="btn" type="submit">${t('save')}</button>
+        </form>
+      </details>
+    </div>`;
+
+  document.getElementById('cpAccForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await db.from('cash_accounts_v2').insert({
+      organization_id: ORG_ID, name: f.get('name'), account_type: f.get('account_type'), balance: Number(f.get('balance')||0)
+    });
+    render();
+  };
+
+  document.getElementById('cpTxForm').onsubmit = async e => {
+    e.preventDefault();
+    const type = document.getElementById('txType').value;
+    const accId = document.getElementById('txAcc').value;
+    const amt = Number(document.getElementById('txAmt').value);
+    const comm = Number(document.getElementById('txComm').value || 0);
+    const phone = document.getElementById('txPhone').value;
+    const ref = document.getElementById('txRef').value;
+
+    const { error } = await db.from('cash_transactions_v2').insert({
+      organization_id: ORG_ID, account_id: accId, transaction_type: type,
+      amount: amt, commission: comm, client_phone: phone, reference: ref, created_by: USER.id
+    });
+    if (error) { document.getElementById('cpTxStatus').className='status err'; document.getElementById('cpTxStatus').textContent=error.message; return; }
+
+    const targetAcc = (accs||[]).find(a => a.id === accId);
+    const cashAcc = (accs||[]).find(a => a.account_type === 'cash' && a.id !== accId);
+    if (targetAcc) {
+      const delta = type === 'depot' ? -amt : amt;
+      await db.from('cash_accounts_v2').update({ balance: Number(targetAcc.balance) + delta }).eq('id', targetAcc.id);
+    }
+    if (cashAcc) {
+      const cashDelta = type === 'depot' ? (amt + comm) : (-amt + comm);
+      await db.from('cash_accounts_v2').update({ balance: Number(cashAcc.balance) + cashDelta }).eq('id', cashAcc.id);
+    }
+    render();
+  };
+}
+
+async function editAccount(id, oldBal) {
+  const nb = prompt(t('editPrompt') + ' (Solde Ar)', oldBal);
+  if (nb === null) return;
+  await db.from('cash_accounts_v2').update({ balance: Number(nb) }).eq('id', id);
+  render();
+}
+
+async function renderDepenses(box) {
+  const { data: exps } = await db.from('expenses_v2').select('*').eq('organization_id', ORG_ID).order('created_at', { ascending: false }).limit(20);
+  box.innerHTML = `
+    <div class="card">
+      <h2>💸 ${t('depenses')}</h2>
+      <form id="expForm">
+        <label>Fanazavana / Description</label><input name="description" required />
+        <div class="row-2">
+          <div><label>Vola (Ar)</label><input type="number" name="amount" required /></div>
+          <div><label>Sokajy</label><input name="category" value="Divers" /></div>
+        </div>
+        <button class="btn orange" type="submit">${t('save')}</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Daty</th><th>Fanazavana</th><th>Vola</th><th></th></tr></thead>
+          <tbody>
+            ${(exps||[]).map(x => `<tr>
+              <td>${new Date(x.created_at).toLocaleDateString('fr-FR')}</td>
+              <td>${x.description}</td>
+              <td><strong>${fmt(x.amount)}</strong></td>
+              <td>
+                <button class="btn-sm" style="background:var(--blue)" onclick="editExpense('${x.id}',${x.amount})">✏️</button>
+                <button class="btn-sm" style="background:var(--red)" onclick="delRow('expenses_v2','${x.id}')">🗑️</button>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  document.getElementById('expForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await db.from('expenses_v2').insert({
+      organization_id: ORG_ID, description: f.get('description'), amount: Number(f.get('amount')), category: f.get('category'), created_by: USER.id
+    });
+    render();
+  };
+}
+
+async function editExpense(id, oldAmt) {
+  const na = prompt(t('editPrompt') + ' (Vola Ar)', oldAmt);
+  if (na === null) return;
+  await db.from('expenses_v2').update({ amount: Number(na) }).eq('id', id);
+  render();
+}
+
+async function renderDettes(box) {
+  const { data: debts } = await db.from('debts_v2').select('*').eq('organization_id', ORG_ID).order('created_at', { ascending: false });
+  box.innerHTML = `
+    <div class="card">
+      <h2>📒 ${t('dettes')}</h2>
+      <form id="debtForm">
+        <div class="row-2">
+          <div><label>Karazany</label><select name="debt_type"><option value="client">Trosan'ny mpanjifa (client)</option><option value="fournisseur">Trosantsika (fournisseur)</option></select></div>
+          <div><label>Vola (Ar)</label><input type="number" name="amount" required /></div>
+        </div>
+        <label>Fanazavana & Anarana</label><input name="notes" required placeholder="Ohatra: Rakoto - Vary 5kg" />
+        <button class="btn" type="submit">${t('save')}</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Karazany</th><th>Fanazavana</th><th>Vola</th><th></th></tr></thead>
+          <tbody>
+            ${(debts||[]).map(d => `<tr>
+              <td><span class="badge ${d.debt_type==='client'?'ok':'low'}">${d.debt_type}</span></td>
+              <td>${d.notes||''}</td>
+              <td><strong>${fmt(d.amount)}</strong></td>
+              <td><button class="btn-sm" style="background:var(--red)" onclick="delRow('debts_v2','${d.id}')">🗑️</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  document.getElementById('debtForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await db.from('debts_v2').insert({
+      organization_id: ORG_ID, debt_type: f.get('debt_type'), amount: Number(f.get('amount')), notes: f.get('notes'), status: 'open', created_by: USER.id
+    });
+    render();
+  };
+}
+
+async function renderCuisine(box) {
+  const { data: recs } = await db.from('recipes_v2').select('*').eq('organization_id', ORG_ID);
+  box.innerHTML = `
+    <div class="card">
+      <h2>🍳 ${t('cuisine')}</h2>
+      <form id="recForm">
+        <label>Anaran'ny sakafo / Recette</label><input name="name" required />
+        <label>Vidiny amarotana (Ar)</label><input type="number" name="sale_price" required />
+        <button class="btn green" type="submit">${t('save')}</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sakafo</th><th>Vidiny</th><th></th></tr></thead>
+          <tbody>
+            ${(recs||[]).map(r => `<tr>
+              <td><strong>${r.name}</strong></td><td>${fmt(r.sale_price)}</td>
+              <td><button class="btn-sm" style="background:var(--red)" onclick="delRow('recipes_v2','${r.id}')">🗑️</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  document.getElementById('recForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    await db.from('recipes_v2').insert({ organization_id: ORG_ID, name: f.get('name'), sale_price: Number(f.get('sale_price')) });
+    render();
+  };
+}
+
+async function renderCompta(box) {
+  const { data: fins, error: finErr } = await db.from('sale_financials_v2').select('total_amount,cost_amount,profit_amount').eq('organization_id', ORG_ID);
+  const { data: exps, error: expErr } = await db.from('expenses_v2').select('amount').eq('organization_id', ORG_ID);
+  if (finErr || expErr) {
+    box.innerHTML = `<div class="card"><h2>📊 ${t('compta')} (Patron)</h2><div class="status err">${(finErr || expErr).message}</div></div>`;
+    return;
+  }
+  const ca = (fins||[]).reduce((s, x) => s + Number(x.total_amount||0), 0);
+  const cost = (fins||[]).reduce((s, x) => s + Number(x.cost_amount||0), 0);
+  const gross = (fins||[]).reduce((s, x) => s + Number(x.profit_amount||0), 0);
+  const expTot = (exps||[]).reduce((s, x) => s + Number(x.amount||0), 0);
+  const net = gross - expTot;
+  box.innerHTML = `
+    <div class="card">
+      <h2>📊 ${t('compta')} (Patron)</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><span>Chiffre d'affaires</span><strong>${fmt(ca)}</strong></div>
+        <div class="kpi orange"><span>Coût des ventes</span><strong>${fmt(cost)}</strong></div>
+        <div class="kpi green"><span>Bénéfice brut</span><strong>${fmt(gross)}</strong></div>
+        <div class="kpi ${net>=0?'green':'red'}"><span>Bénéfice net</span><strong>${fmt(net)}</strong></div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Bénéfice net = bénéfice des ventes − dépenses enregistrées.</p>
+    </div>`;
+}
+
+async function renderGemini(box) {
+  box.innerHTML = `<div class="card"><h2>🤖 ${t('gemini')}</h2>
+    <div class="chat-box" id="chatHistory"><div class="bubble ai">${LANG==='fr'?'Bonjour ! Posez une question sur les ventes, bénéfices, stocks faibles, dépenses ou dettes.':'Salama! Anontanio aho momba ny varotra, tombony, tahiry ambany, fandaniana na trosa.'}</div></div>
+    <textarea id="gemPrompt" rows="2" placeholder="${LANG==='fr'?'Exemple : Quel est mon chiffre d’affaires ?':'Ohatra: Ohatrinona ny varotra azoko?'}"></textarea>
+    <button class="btn" id="btnSendGem" onclick="askGemini()">${t('send')}</button>
+    <p class="ai-note">${LANG==='fr'?'Sans clé Gemini, analyse locale des données Supabase.':'Raha tsy misy lakile Gemini dia mamaly amin’ny famakafakana anatiny ny angona Supabase.'}</p></div>`;
+}
+function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function moneyText(n){return Number(n||0).toLocaleString(LANG==='fr'?'fr-FR':'mg-MG')+' Ar';}
+const ASSISTANT_CACHE_KEY = 'gcp_assistant_data_cache_v2';
+function readAssistantCache(){
+  try { const raw=localStorage.getItem(ASSISTANT_CACHE_KEY); return raw?JSON.parse(raw):null; } catch(_){ return null; }
+}
+function buildAssistantFacts(products,moves,fins,expenses,debts){
+  products=Array.isArray(products)?products:[]; moves=Array.isArray(moves)?moves:[];
+  fins=Array.isArray(fins)?fins:[]; expenses=Array.isArray(expenses)?expenses:[];
+  debts=Array.isArray(debts)?debts:[];
+  const stock={};
+  moves.forEach(x=>{const id=x.product_id;if(id)stock[id]=(stock[id]||0)+(String(x.movement_type||'').toLowerCase()==='sortie'?-Number(x.quantity||0):Number(x.quantity||0));});
+  const low=products.filter(x=>(stock[x.id]||0)<=Number(x.min_stock||0)).map(x=>({name:x.name||x.description||'Produit',qty:stock[x.id]||0,min:x.min_stock||0}));
+  const ca=fins.reduce((a,x)=>a+Number(x.total_amount||x.amount||0),0);
+  const cost=fins.reduce((a,x)=>a+Number(x.cost_amount||x.cost||0),0);
+  const profit=fins.reduce((a,x)=>a+Number(x.profit_amount||x.profit||0),0);
+  const expenseTotal=expenses.reduce((a,x)=>a+Number(x.amount||0),0);
+  const openDebts=debts.filter(x=>!x.status||x.status==='open');
+  const debtTotal=openDebts.reduce((a,x)=>a+Number(x.amount||0),0);
+  return {products,low,ca,cost,profit,expenseTotal,debts:openDebts,debtTotal,expenseCount:expenses.length};
+}
+async function collectAssistantData(signal){
+  const cached=readAssistantCache()||{};
+  const names=['products','moves','fins','expenses','debts'];
+  const tables=['products_v2','stock_movements_v2','sale_financials_v2','expenses_v2','debts_v2'];
+  const requests=tables.map(table=>db.from(table).select('*').eq('organization_id',ORG_ID));
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Timeout: Supabase tsy namaly tao anatin’ny 8 segondra.')),8000));
+  let results=[];
+  try {
+    results=await Promise.race([Promise.all(requests),timeout]);
+  } catch(err) {
+    if(cached.facts) return {...cached.facts,fromCache:true};
+    throw err;
+  }
+  const data={};
+  results.forEach((r,i)=>{data[names[i]]=!r.error&&Array.isArray(r.data)?r.data:(Array.isArray(cached[names[i]])?cached[names[i]]:[]);});
+  const facts=buildAssistantFacts(data.products,data.moves,data.fins,data.expenses,data.debts);
+  try {localStorage.setItem(ASSISTANT_CACHE_KEY,JSON.stringify({...data,facts,savedAt:Date.now()}));} catch(_){}
+  return facts;
+}
+function localAssistantAnswer(q,x){
+  const fr=LANG==='fr',lowText=x.low.length?x.low.map(a=>`${a.name} (${a.qty}, minimum ${a.min})`).join(', '):(fr?'Aucun produit sous le seuil minimum.':'Tsy misy entana latsaky ny tahiry farany ambany.');
+  const privateProfit=ROLE==='patron'?(fr?`Bénéfice enregistré : ${moneyText(x.profit)}.`:`Tombony voarakitra: ${moneyText(x.profit)}.`):(fr?'Le détail du bénéfice est réservé au patron.':'Ny antsipirihan’ny tombony dia natokana ho an’ny Patron.');
+  const byType=x.debts.reduce((o,d)=>{o[d.debt_type]=(o[d.debt_type]||0)+Number(d.amount||0);return o;},{});
+  return fr?`Analyse Supabase :\n• Chiffre d’affaires cumulé : ${moneyText(x.ca)}\n• Coût des ventes : ${moneyText(x.cost)}\n• ${privateProfit}\n• Dépenses : ${moneyText(x.expenseTotal)} (${x.expenseCount} lignes)\n• Stock faible : ${lowText}\n• Dettes ouvertes : ${moneyText(x.debtTotal)} (clients : ${moneyText(byType.client||0)} ; fournisseurs : ${moneyText(byType.fournisseur||0)})\n\nDonnées actuellement enregistrées dans Supabase.`:`Famakafakana Supabase :\n• Fitambaran’ny varotra : ${moneyText(x.ca)}\n• Vidin’ny entana lafo : ${moneyText(x.cost)}\n• ${privateProfit}\n• Fandaniana : ${moneyText(x.expenseTotal)} (soratra ${x.expenseCount})\n• Tahiry ambany : ${lowText}\n• Trosa misokatra : ${moneyText(x.debtTotal)} (mpanjifa: ${moneyText(byType.client||0)} ; mpamatsy: ${moneyText(byType.fournisseur||0)})\n\nAngona voarakitra ao amin’ny Supabase ireo.`;
+}
+async function callGoogleGemini(apiKey, model, facts, question, signal){
+  const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const prompt=`Ireto ny angona ara-barotra avy amin'ny Supabase (JSON):\n${JSON.stringify(facts)}\n\nFanontanian'ny mpampiasa: ${question}\n\nValio amin'ny ${LANG==='fr'?'français simple':'teny Malagasy tsotra sy mazava'}. Valio mivantana araka ny fanontaniana, aza averina fotsiny ny famintinana ankapobeny. Raha manontany tombony ny Conjoint dia aza aseho ny tombony; lazao fa natokana ho an'ny Patron izany. Aza mamorona tarehimarika tsy hita ao amin'ny angona.`;
+  const response=await fetch(endpoint,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.3,maxOutputTokens:900}}),
+    signal
+  });
+  let payload={};
+  try{payload=await response.json();}catch(_){}
+  if(!response.ok){
+    const detail=payload?.error?.message||`HTTP ${response.status}`;
+    const err=new Error(`${model}: ${detail}`);
+    err.status=response.status;
+    throw err;
+  }
+  const answer=(payload?.candidates||[]).flatMap(c=>c?.content?.parts||[]).map(p=>p?.text||'').join('\n').trim();
+  if(!answer) throw new Error(`${model}: Tsy nisy valiny naverin'ny Google Gemini.`);
+  return answer;
+}
+async function askGemini(){
+  const inp=document.getElementById('gemPrompt'),hist=document.getElementById('chatHistory'),q=inp?.value.trim();
+  if(!q||!hist)return;
+  const btn=document.getElementById('btnSendGem');
+  if(!btn||btn.disabled)return;
+  hist.innerHTML+=`<div class="bubble user">${safeText(q)}</div>`; inp.value='';
+  const normalText=btn.textContent||t('send');
+  btn.disabled=true; btn.textContent='...';
+  let timeoutId=null;
+  try{
+    const facts=await collectAssistantData();
+    const apiKey=(localStorage.getItem('gcp_gemini_api_key_v2')||'').trim();
+    let reply='';
+    if(apiKey){
+      const models=['gemini-3.8-flash','gemini-2.5-flash','gemini-2.5-pro'];
+      const errors=[];
+      for(const model of models){
+        const controller=new AbortController();
+        timeoutId=setTimeout(()=>controller.abort(),20000);
+        try{
+          reply=await callGoogleGemini(apiKey,model,facts,q,controller.signal);
+          clearTimeout(timeoutId); timeoutId=null;
+          break;
+        }catch(err){
+          clearTimeout(timeoutId); timeoutId=null;
+          errors.push(err?.message||String(err));
+          if(controller.signal.aborted) errors[errors.length-1]=`${model}: Timeout (20 segondra).`;
+        }
+      }
+      if(!reply) throw new Error('Tsy nahomby ny antso Google Gemini. '+errors.join(' | '));
+    }else{
+      reply=localAssistantAnswer(q,facts);
+    }
+    hist.innerHTML+=`<div class="bubble ai">${safeText(reply)}</div>`;
+  }catch(err){
+    const msg=LANG==='fr'?'Erreur de l’Assistant Gemini : ':'Hadisoana tao amin’ny Assistant Gemini: ';
+    hist.innerHTML+=`<div class="bubble ai">${safeText(msg+(err?.message||'Erreur inconnue.'))}</div>`;
+  }finally{
+    if(timeoutId)clearTimeout(timeoutId);
+    btn.disabled=false;
+    btn.textContent=t('send')||normalText;
+    hist.scrollTop=hist.scrollHeight;
+  }
+}
+function renderParams(box) {
+  const savedKey=localStorage.getItem('gcp_gemini_api_key_v2')||'';
+  box.innerHTML=`<div class="card"><h2>⚙️ ${t('params')}</h2>
+    <p style="font-size:13px;margin-bottom:10px;">Kaonty: <strong>${USER.email}</strong> (${ROLE.toUpperCase()})</p>
+    <h3>🤖 Gemini IA</h3><label>Gemini API Key (gemini-3.8-flash)</label>
+    <div class="password-row"><input id="geminiApiKey" type="password" autocomplete="off" placeholder="Ampidiro eto ny API key" value="${safeText(savedKey)}"><button class="password-toggle" type="button" onclick="toggleGeminiKey()">Asehoy</button></div>
+    <p class="ai-note">Tandremo: voatahiry ao amin’ity navigateur ity ilay lakile. Raha ampiasaina ampahibemaso ny logiciel, tsara kokoa ny mitahiry azy ao amin’ny Supabase Edge Function Secrets.</p>
+    <button class="btn green" onclick="saveGeminiKey()">Tehirizo ny API Key</button><button class="btn red" onclick="clearGeminiKey()">Fafao ny API Key</button>
+    <button class="btn red" onclick="doLogout()">🚪 ${t('logout')}</button><p class="ai-note">Créé par Sandrify Andrianaivosoa</p></div>`;
+}
+function toggleGeminiKey(){const x=document.getElementById('geminiApiKey');if(x)x.type=x.type==='password'?'text':'password';}
+function saveGeminiKey(){const x=document.getElementById('geminiApiKey');localStorage.setItem('gcp_gemini_api_key_v2',(x?.value||'').trim());alert('Voatahiry ny Gemini API Key.');}
+function clearGeminiKey(){localStorage.removeItem('gcp_gemini_api_key_v2');const x=document.getElementById('geminiApiKey');if(x)x.value='';alert('Voafafa ny Gemini API Key.');}
+
+</script>
+</body>
+</html>
