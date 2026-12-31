@@ -1040,6 +1040,44 @@ function localAssistantAnswer(q,x){
   const byType=x.debts.reduce((o,d)=>{o[d.debt_type]=(o[d.debt_type]||0)+Number(d.amount||0);return o;},{});
   return fr?`Analyse Supabase :\n• Chiffre d’affaires cumulé : ${moneyText(x.ca)}\n• Coût des ventes : ${moneyText(x.cost)}\n• ${privateProfit}\n• Dépenses : ${moneyText(x.expenseTotal)} (${x.expenseCount} lignes)\n• Stock faible : ${lowText}\n• Dettes ouvertes : ${moneyText(x.debtTotal)} (clients : ${moneyText(byType.client||0)} ; fournisseurs : ${moneyText(byType.fournisseur||0)})\n\nDonnées actuellement enregistrées dans Supabase.`:`Famakafakana Supabase :\n• Fitambaran’ny varotra : ${moneyText(x.ca)}\n• Vidin’ny entana lafo : ${moneyText(x.cost)}\n• ${privateProfit}\n• Fandaniana : ${moneyText(x.expenseTotal)} (soratra ${x.expenseCount})\n• Tahiry ambany : ${lowText}\n• Trosa misokatra : ${moneyText(x.debtTotal)} (mpanjifa: ${moneyText(byType.client||0)} ; mpamatsy: ${moneyText(byType.fournisseur||0)})\n\nAngona voarakitra ao amin’ny Supabase ireo.`;
 }
+async function callGoogleGemini(apiKey, prompt){
+  const models=['gemini-2.5-flash','gemini-2.0-flash'];
+  let lastError='';
+  for(const model of models){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),20000);
+    try{
+      const response=await fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          contents:[{role:'user',parts:[{text:prompt}]}],
+          generationConfig:{temperature:0.4,maxOutputTokens:1200}
+        }),
+        signal:controller.signal
+      });
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const detail=body?.error?.message||`HTTP ${response.status}`;
+        lastError=`${model}: ${detail}`;
+        // Raha tsy hita ilay modely, na tsy eken'ny endpoint, andramo ilay modely manaraka.
+        if(response.status===404||response.status===400) continue;
+        throw new Error(lastError);
+      }
+      const answer=(body?.candidates||[]).flatMap(c=>c?.content?.parts||[]).map(p=>p.text||'').join('\n').trim();
+      if(!answer) throw new Error(`${model}: Tsy nisy valiny naverin'ny Google Gemini.`);
+      return answer;
+    }catch(err){
+      lastError=err?.name==='AbortError'?`${model}: Nihoatra ny 20 segondra ny fiandrasana.`:(err?.message||String(err));
+      if(model!==models[models.length-1] && /404|400|not found|unsupported|model/i.test(lastError)) continue;
+      throw new Error(lastError);
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+  throw new Error(`Tsy nahomby ny Google Gemini. ${lastError}`);
+}
 async function askGemini(){
   const inp=document.getElementById('gemPrompt'),hist=document.getElementById('chatHistory'),q=inp?.value.trim();
   if(!q||!hist)return;
@@ -1048,36 +1086,42 @@ async function askGemini(){
   hist.innerHTML+=`<div class="bubble user">${safeText(q)}</div>`; inp.value='';
   const normalText=btn.textContent||t('send');
   btn.disabled=true; btn.textContent='...';
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),8000);
   try{
+    // Vakiana aloha ny lakile voatahiry ao amin'ny Fikirana.
+    const apiKey=(localStorage.getItem('gcp_gemini_api_key_v2')||'').trim();
     let facts;
-    try { facts=await collectAssistantData(controller.signal); }
-    catch(dataErr){
+    try{
+      facts=await collectAssistantData();
+    }catch(dataErr){
       const cache=readAssistantCache();
       if(cache?.facts) facts={...cache.facts,fromCache:true};
-      else throw dataErr;
+      else throw new Error(`Tsy afaka naka ny angona Supabase: ${dataErr?.message||dataErr}`);
     }
-    let reply=localAssistantAnswer(q,facts);
-    // Valiny anatiny no aseho avy hatrany; Gemini dia fanatsarana raha mamaly ara-potoana.
+    let reply='';
+    if(apiKey){
+      // Tsy alefa amin'ny Conjoint ny tombony na ny antsipirihany ara-bola miafina.
+      const safeFacts={...facts};
+      if(ROLE!=='patron'){
+        delete safeFacts.profit;
+        delete safeFacts.cost;
+      }
+      const prompt=`Ianao no Assistant Gemini ao amin'ny logiciel GESTION & COMPTABILITÉ PRO.
+Valio mivantana ny fanontanian'ny mpampiasa, amin'ny ${LANG==='fr'?'français simple et clair':'teny Malagasy tsotra sy mazava'}.
+Ampiasao ho contexte ireo angona Supabase etsy ambany. Aza mamorona tarehimarika; raha tsy misy angona ilaina dia lazao mazava.
+Raha ROLE conjoint dia aza manambara tombony, vidin'ny entana lafo na kajy ahafahana mamantatra tombony. Ny antsipirihan'ny tombony dia an'ny Patron ihany.
+ROLE: ${ROLE}
+ANGONA: ${JSON.stringify(safeFacts)}
+FANONTANIANA: ${q}`;
+      reply=await callGoogleGemini(apiKey,prompt);
+    }else{
+      // Famakafakana anatiny ihany no ampiasaina rehefa tsy misy API key.
+      reply=localAssistantAnswer(q,facts);
+    }
     hist.innerHTML+=`<div class="bubble ai">${safeText(reply)}</div>`;
-    hist.scrollTop=hist.scrollHeight;
-    const edgePromise=db.functions.invoke('assistant-gcp-v2',{body:{prompt:`${JSON.stringify(facts)}\nQuestion: ${q}\nRéponds en ${LANG==='fr'?'français simple':'malagasy simple'}. Masque les bénéfices au conjoint.`,mode:'general',role:ROLE}});
-    const edgeResult=await Promise.race([
-      edgePromise,
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Assistant IA: délai dépassé.')),8000))
-    ]);
-    const data=edgeResult?.data;
-    if(!edgeResult?.error&&data&&(data.reply||data.answer||data.text)){
-      reply=data.reply||data.answer||data.text;
-      const bubbles=hist.querySelectorAll('.bubble.ai');
-      if(bubbles.length)bubbles[bubbles.length-1].textContent=reply;
-    }
   }catch(err){
-    const msg=LANG==='fr'?'Assistant indisponible. Réessayez.':'Tsy afaka namaly ny Assistant. Andramo indray.';
-    hist.innerHTML+=`<div class="bubble ai">${safeText(msg+' '+(err?.message||''))}</div>`;
+    const msg=LANG==='fr'?'Erreur de l’Assistant Gemini : ':'Hadisoan’ny Assistant Gemini: ';
+    hist.innerHTML+=`<div class="bubble ai">${safeText(msg+(err?.message||String(err)))}</div>`;
   }finally{
-    clearTimeout(timer);
     btn.disabled=false;
     btn.textContent=t('send')||normalText;
     hist.scrollTop=hist.scrollHeight;
