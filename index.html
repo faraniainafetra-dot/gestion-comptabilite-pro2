@@ -996,22 +996,43 @@ async function renderGemini(box) {
 }
 function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function moneyText(n){return Number(n||0).toLocaleString(LANG==='fr'?'fr-FR':'mg-MG')+' Ar';}
-async function collectAssistantData(){
-  const org=ORG_ID;
-  const [p,m,f,e,d]=await Promise.all([
-    db.from('products_v2').select('id,name,selling_price,min_stock').eq('organization_id',org),
-    db.from('stock_movements_v2').select('product_id,movement_type,quantity').eq('organization_id',org),
-    db.from('sale_financials_v2').select('total_amount,cost_amount,profit_amount,created_at').eq('organization_id',org),
-    db.from('expenses_v2').select('amount,created_at').eq('organization_id',org),
-    db.from('debts_v2').select('amount,status,debt_type,created_at').eq('organization_id',org)
-  ]);
-  const errors=[p.error,m.error,f.error,e.error,d.error].filter(Boolean);if(errors.length)throw new Error(errors.map(x=>x.message).join(' | '));
-  const products=p.data||[],moves=m.data||[],fins=f.data||[],expenses=e.data||[],debts=d.data||[],stock={};
-  moves.forEach(x=>stock[x.product_id]=(stock[x.product_id]||0)+(x.movement_type==='sortie'?-Number(x.quantity||0):Number(x.quantity||0)));
-  const low=products.filter(x=>(stock[x.id]||0)<=Number(x.min_stock||0)).map(x=>({name:x.name,qty:stock[x.id]||0,min:x.min_stock||0}));
-  const ca=fins.reduce((a,x)=>a+Number(x.total_amount||0),0),cost=fins.reduce((a,x)=>a+Number(x.cost_amount||0),0),profit=fins.reduce((a,x)=>a+Number(x.profit_amount||0),0);
-  const expenseTotal=expenses.reduce((a,x)=>a+Number(x.amount||0),0),openDebts=debts.filter(x=>!x.status||x.status==='open'),debtTotal=openDebts.reduce((a,x)=>a+Number(x.amount||0),0);
+const ASSISTANT_CACHE_KEY = 'gcp_assistant_data_cache_v2';
+function readAssistantCache(){
+  try { const raw=localStorage.getItem(ASSISTANT_CACHE_KEY); return raw?JSON.parse(raw):null; } catch(_){ return null; }
+}
+function buildAssistantFacts(products,moves,fins,expenses,debts){
+  products=Array.isArray(products)?products:[]; moves=Array.isArray(moves)?moves:[];
+  fins=Array.isArray(fins)?fins:[]; expenses=Array.isArray(expenses)?expenses:[];
+  debts=Array.isArray(debts)?debts:[];
+  const stock={};
+  moves.forEach(x=>{const id=x.product_id;if(id)stock[id]=(stock[id]||0)+(String(x.movement_type||'').toLowerCase()==='sortie'?-Number(x.quantity||0):Number(x.quantity||0));});
+  const low=products.filter(x=>(stock[x.id]||0)<=Number(x.min_stock||0)).map(x=>({name:x.name||x.description||'Produit',qty:stock[x.id]||0,min:x.min_stock||0}));
+  const ca=fins.reduce((a,x)=>a+Number(x.total_amount||x.amount||0),0);
+  const cost=fins.reduce((a,x)=>a+Number(x.cost_amount||x.cost||0),0);
+  const profit=fins.reduce((a,x)=>a+Number(x.profit_amount||x.profit||0),0);
+  const expenseTotal=expenses.reduce((a,x)=>a+Number(x.amount||0),0);
+  const openDebts=debts.filter(x=>!x.status||x.status==='open');
+  const debtTotal=openDebts.reduce((a,x)=>a+Number(x.amount||0),0);
   return {products,low,ca,cost,profit,expenseTotal,debts:openDebts,debtTotal,expenseCount:expenses.length};
+}
+async function collectAssistantData(signal){
+  const cached=readAssistantCache()||{};
+  const names=['products','moves','fins','expenses','debts'];
+  const tables=['products_v2','stock_movements_v2','sale_financials_v2','expenses_v2','debts_v2'];
+  const requests=tables.map(table=>db.from(table).select('*').eq('organization_id',ORG_ID));
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Timeout: Supabase tsy namaly tao anatin’ny 8 segondra.')),8000));
+  let results=[];
+  try {
+    results=await Promise.race([Promise.all(requests),timeout]);
+  } catch(err) {
+    if(cached.facts) return {...cached.facts,fromCache:true};
+    throw err;
+  }
+  const data={};
+  results.forEach((r,i)=>{data[names[i]]=!r.error&&Array.isArray(r.data)?r.data:(Array.isArray(cached[names[i]])?cached[names[i]]:[]);});
+  const facts=buildAssistantFacts(data.products,data.moves,data.fins,data.expenses,data.debts);
+  try {localStorage.setItem(ASSISTANT_CACHE_KEY,JSON.stringify({...data,facts,savedAt:Date.now()}));} catch(_){}
+  return facts;
 }
 function localAssistantAnswer(q,x){
   const fr=LANG==='fr',lowText=x.low.length?x.low.map(a=>`${a.name} (${a.qty}, minimum ${a.min})`).join(', '):(fr?'Aucun produit sous le seuil minimum.':'Tsy misy entana latsaky ny tahiry farany ambany.');
@@ -1020,19 +1041,48 @@ function localAssistantAnswer(q,x){
   return fr?`Analyse Supabase :\n• Chiffre d’affaires cumulé : ${moneyText(x.ca)}\n• Coût des ventes : ${moneyText(x.cost)}\n• ${privateProfit}\n• Dépenses : ${moneyText(x.expenseTotal)} (${x.expenseCount} lignes)\n• Stock faible : ${lowText}\n• Dettes ouvertes : ${moneyText(x.debtTotal)} (clients : ${moneyText(byType.client||0)} ; fournisseurs : ${moneyText(byType.fournisseur||0)})\n\nDonnées actuellement enregistrées dans Supabase.`:`Famakafakana Supabase :\n• Fitambaran’ny varotra : ${moneyText(x.ca)}\n• Vidin’ny entana lafo : ${moneyText(x.cost)}\n• ${privateProfit}\n• Fandaniana : ${moneyText(x.expenseTotal)} (soratra ${x.expenseCount})\n• Tahiry ambany : ${lowText}\n• Trosa misokatra : ${moneyText(x.debtTotal)} (mpanjifa: ${moneyText(byType.client||0)} ; mpamatsy: ${moneyText(byType.fournisseur||0)})\n\nAngona voarakitra ao amin’ny Supabase ireo.`;
 }
 async function askGemini(){
-  const inp=document.getElementById('gemPrompt'),hist=document.getElementById('chatHistory'),q=inp?.value.trim();if(!q)return;
-  hist.innerHTML+=`<div class="bubble user">${safeText(q)}</div>`;inp.value='';
-  const btn=document.getElementById('btnSendGem');btn.disabled=true;btn.textContent='...';
+  const inp=document.getElementById('gemPrompt'),hist=document.getElementById('chatHistory'),q=inp?.value.trim();
+  if(!q||!hist)return;
+  const btn=document.getElementById('btnSendGem');
+  if(!btn||btn.disabled)return;
+  hist.innerHTML+=`<div class="bubble user">${safeText(q)}</div>`; inp.value='';
+  const normalText=btn.textContent||t('send');
+  btn.disabled=true; btn.textContent='...';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
   try{
-    const facts=await collectAssistantData();let reply=localAssistantAnswer(q,facts);
-    try{const {data,error}=await db.functions.invoke('assistant-gcp-v2',{body:{prompt:`${JSON.stringify(facts)}\nQuestion: ${q}\nRéponds en ${LANG==='fr'?'français simple':'malagasy simple'}. Masque les bénéfices au conjoint.`,mode:'general',role:ROLE}});if(!error&&data&&(data.reply||data.answer||data.text))reply=data.reply||data.answer||data.text;}catch(_){}
-    const key=localStorage.getItem('gcp_gemini_api_key_v2')||'';
-    if(key){try{const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`${JSON.stringify(facts)}\nFanontaniana: ${q}\nValio amin’ny ${LANG==='fr'?'français simple':'teny Malagasy tsotra'}. Aza aseho amin’ny conjoint ny tombony.`}]}]})});const payload=await res.json();if(res.ok)reply=payload.candidates?.[0]?.content?.parts?.map(z=>z.text||'').join('')||reply;}catch(_){}} 
+    let facts;
+    try { facts=await collectAssistantData(controller.signal); }
+    catch(dataErr){
+      const cache=readAssistantCache();
+      if(cache?.facts) facts={...cache.facts,fromCache:true};
+      else throw dataErr;
+    }
+    let reply=localAssistantAnswer(q,facts);
+    // Valiny anatiny no aseho avy hatrany; Gemini dia fanatsarana raha mamaly ara-potoana.
     hist.innerHTML+=`<div class="bubble ai">${safeText(reply)}</div>`;
-  }catch(err){hist.innerHTML+=`<div class="bubble ai">${safeText((LANG==='fr'?'Erreur de lecture Supabase : ':'Tsy afaka namaky Supabase : ')+err.message)}</div>`;}
-  finally{btn.disabled=false;btn.textContent=t('send');hist.scrollTop=hist.scrollHeight;}
+    hist.scrollTop=hist.scrollHeight;
+    const edgePromise=db.functions.invoke('assistant-gcp-v2',{body:{prompt:`${JSON.stringify(facts)}\nQuestion: ${q}\nRéponds en ${LANG==='fr'?'français simple':'malagasy simple'}. Masque les bénéfices au conjoint.`,mode:'general',role:ROLE}});
+    const edgeResult=await Promise.race([
+      edgePromise,
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Assistant IA: délai dépassé.')),8000))
+    ]);
+    const data=edgeResult?.data;
+    if(!edgeResult?.error&&data&&(data.reply||data.answer||data.text)){
+      reply=data.reply||data.answer||data.text;
+      const bubbles=hist.querySelectorAll('.bubble.ai');
+      if(bubbles.length)bubbles[bubbles.length-1].textContent=reply;
+    }
+  }catch(err){
+    const msg=LANG==='fr'?'Assistant indisponible. Réessayez.':'Tsy afaka namaly ny Assistant. Andramo indray.';
+    hist.innerHTML+=`<div class="bubble ai">${safeText(msg+' '+(err?.message||''))}</div>`;
+  }finally{
+    clearTimeout(timer);
+    btn.disabled=false;
+    btn.textContent=t('send')||normalText;
+    hist.scrollTop=hist.scrollHeight;
+  }
 }
-
 function renderParams(box) {
   const savedKey=localStorage.getItem('gcp_gemini_api_key_v2')||'';
   box.innerHTML=`<div class="card"><h2>⚙️ ${t('params')}</h2>
