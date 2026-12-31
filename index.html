@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GESTION & COMPTABILITÉ PRO</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#104b9b" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1936" />
   
   <style>
     :root {
@@ -120,13 +120,22 @@ const APP_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 1
 const APP_LOGO_DATA = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(APP_LOGO_SVG);
 function applyAppLogo(){document.querySelectorAll('.app-logo,#headerLogo').forEach(img=>img.src=APP_LOGO_DATA);}
 applyAppLogo();
-(function setupSingleFilePWA(){
-  const manifest={name:'GESTION & COMPTABILITÉ PRO',short_name:'Gestion PRO',description:'Gestion et comptabilité - Épicerie, Bar, Restaurant et Cash Point',start_url:'./',scope:'./',display:'standalone',background_color:'#0b192c',theme_color:'#0b192c',icons:[{src:APP_LOGO_DATA,sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
-  const old=document.querySelector('link[rel="manifest"]');
-  if(old) old.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));
-  else {const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(l);}
-  // Blob Service Worker dia tsy eken'ny Chrome amin'ny ankapobeny; catch mba tsy hanakana #app.
-  try {if('serviceWorker' in navigator){const sw=new Blob(["self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));"],{type:'text/javascript'});navigator.serviceWorker.register(URL.createObjectURL(sw)).catch(err=>console.info('Blob Service Worker tsy eken’ny navigateur; mila sw.js amin’ny serveur ny offline PWA.',err));}} catch(err){console.info('Service Worker tsy natomboka; mitohy ny logiciel.',err);}
+(function setupHostedPWA(){
+  // Ampiasaina ireo rakitra tena ao amin'ny root: manifest.json sy sw.js.
+  // Tsy mampiasa Blob intsony satria tsy eken'ny Chrome ho Service Worker izany.
+  try {
+    const manifestLink=document.querySelector('link[rel="manifest"]');
+    if(manifestLink) manifestLink.href='./manifest.json';
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>{
+        navigator.serviceWorker.register('./sw.js',{scope:'./'})
+          .then(reg=>console.info('PWA Service Worker voasoratra:',reg.scope))
+          .catch(err=>console.error('Tsy tafapetraka ny Service Worker sw.js:',err));
+      },{once:true});
+    }
+  } catch(err) {
+    console.error('PWA setup error:',err);
+  }
 })();
 
 const T = {
