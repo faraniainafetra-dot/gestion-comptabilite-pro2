@@ -1,23 +1,22 @@
 {
   "name": "GESTION & COMPTABILITÉ PRO",
-  "short_name": "Gestion Pro",
+  "short_name": "Gestion PRO",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f6fc",
-  "theme_color": "#104b9b",
-  "description": "Gestion Épicerie, Bar, Restaurant, Cash Point et Comptabilité",
+  "background_color": "#0b1936",
+  "theme_color": "#0b1936",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22192%22%20height%3D%22192%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%230b1936%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M92%20374V138h72l92%20132%2092-132h72v236h-76V252L256%20372%20168%20252v122z%22%20fill%3D%22%23D9A928%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M256%20372l92-120v122h-76v-2z%22%20fill%3D%22%2335B86B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M92%20374V138h72l92%20132-45%2061-47-79v122z%22%20fill%3D%22%23E5B83B%22%2F%3E%0A%3C%2Fsvg%3E",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%2296%22%20fill%3D%22%230b1936%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M92%20374V138h72l92%20132%2092-132h72v236h-76V252L256%20372%20168%20252v122z%22%20fill%3D%22%23D9A928%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M256%20372l92-120v122h-76v-2z%22%20fill%3D%22%2335B86B%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M92%20374V138h72l92%20132-45%2061-47-79v122z%22%20fill%3D%22%23E5B83B%22%2F%3E%0A%3C%2Fsvg%3E",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
